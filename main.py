@@ -6,10 +6,21 @@ from modules.transcriptor import transcribe_video
 from modules.affirmations_extractor import extract_affirmations
 from modules.verifier import verify_data
 
-def run_pipeline(skip_transcription=False, video_context="", db_text=None):
+def run_pipeline(skip_transcription=False, video_context="", db_text=None, language="English"):
     print("==================================================")
     print(" INITIATING VIDEO ANALYSIS PIPELINE")
     print("==================================================\n")
+
+    # Mapping common languages to ISO codes for Whisper
+    language_map = {
+        "English": "en",
+        "Spanish": "es",
+        "French": "fr",
+        "German": "de",
+        "Italian": "it",
+        "Portuguese": "pt"
+    }
+    whisper_lang = language_map.get(language, "en")
 
     # Configurable files and paths
     input_video = "video/video.mp4" 
@@ -26,11 +37,11 @@ def run_pipeline(skip_transcription=False, video_context="", db_text=None):
     # STEP 1: Transcription
     # -------------------------------------------------------------
     if not skip_transcription:
-        print(">>> STEP 1: VIDEO TRANSCRIPTION")
+        print(f">>> STEP 1: VIDEO TRANSCRIPTION ({language})")
         if not os.path.exists(input_video):
             raise FileNotFoundError(f"Video not found at '{input_video}', cancelling pipeline.")
             
-        transcription = transcribe_video(input_video, video_context=video_context)
+        transcription = transcribe_video(input_video, video_context=video_context, language=whisper_lang)
         if transcription:
             with open(transcription_file, "w", encoding="utf-8") as f:
                 json.dump(transcription, f, indent=4, ensure_ascii=False)
@@ -44,16 +55,16 @@ def run_pipeline(skip_transcription=False, video_context="", db_text=None):
     # -------------------------------------------------------------
     # STEP 2: Affirmations Extraction
     # -------------------------------------------------------------
-    print("\n>>> STEP 2: EXTRACTING AFFIRMATIONS FROM TEXT")
+    print(f"\n>>> STEP 2: EXTRACTING AFFIRMATIONS FROM TEXT ({language})")
     if not os.path.exists(transcription_file):
         raise FileNotFoundError(f"'{transcription_file}' not found for analysis.")
         
-    extract_affirmations(transcription_file, affirmations_file, video_context)
+    extract_affirmations(transcription_file, affirmations_file, video_context, language=language)
 
     # -------------------------------------------------------------
     # STEP 3: Fact-Checking / Verification
     # -------------------------------------------------------------
-    print("\n>>> STEP 3: FACT-CHECKING AFFIRMATIONS")
+    print(f"\n>>> STEP 3: FACT-CHECKING AFFIRMATIONS ({language})")
     if not os.path.exists(affirmations_file):
         raise FileNotFoundError(f"No filtered affirmations found in '{affirmations_file}'.")
         
@@ -65,7 +76,7 @@ def run_pipeline(skip_transcription=False, video_context="", db_text=None):
         with open(db_file, "r", encoding="utf-8") as f:
             context_database = f.read()
             
-    verify_data(affirmations_file, results_file, context_database)
+    verify_data(affirmations_file, results_file, context_database, language=language)
     
     print("\n==================================================")
     print(f" PROCESS COMPLETED SUCCESSFULLY! 🚀")

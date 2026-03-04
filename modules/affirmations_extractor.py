@@ -17,7 +17,7 @@ if not API_KEY:
 # Initialize client with the new library
 client = genai.Client(api_key=API_KEY)
 
-def extract_affirmations(input_json_file, output_json_file, video_context="", model_name=None):
+def extract_affirmations(input_json_file, output_json_file, video_context="", model_name=None, language="English"):
     # Use parameter model_name if provided, otherwise fallback to env variable
     actual_model = model_name if model_name else GEMINI_MODEL
     if not os.path.exists(input_json_file):
@@ -30,9 +30,13 @@ def extract_affirmations(input_json_file, output_json_file, video_context="", mo
 
     transcription_text = json.dumps(transcription, ensure_ascii=False)
 
-    # The Prompt
+    # The Prompt - Dynamic Language Instruction
     prompt = f"""
     You are an expert data analysis assistant. Your goal is to filter the following video transcription.
+    
+    IMPORTANT: You must output everything in {language}. 
+    This includes the content of the affirmations and the description/name of the speaker.
+    
     Ignore greetings, farewells, subjective opinions, jokes, or filler phrases.
     Extract ONLY sentences containing factual affirmations, objective data, or metrics that can be verified (fact-checking).
 

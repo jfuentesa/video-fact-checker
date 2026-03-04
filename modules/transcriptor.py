@@ -11,7 +11,7 @@ load_dotenv()
 # Get Whisper model size from environment, default to "small"
 WHISPER_MODEL_SIZE = os.getenv("WHISPER_MODEL_SIZE", "small")
 
-def transcribe_video(video_path, model_size=None, video_context=""):
+def transcribe_video(video_path, model_size=None, video_context="", language="en"):
     if not os.path.exists(video_path):
         print(f"Error: File not found at '{video_path}'.")
         return None
@@ -22,10 +22,10 @@ def transcribe_video(video_path, model_size=None, video_context=""):
     print(f"\n[1/3] Loading Whisper AI model ('{actual_model_size}')...")
     model = whisper.load_model(actual_model_size)
 
-    print(f"[2/3] Listening and transcribing '{video_path}' (this may take a few minutes)...")
+    print(f"[2/3] Listening and transcribing '{video_path}'... Language: {language}")
     
-    # Configure initial prompt if context exists to guide Whisper with proper names or terms
-    options = {} # Default to auto-detect or "en" if you want to force English: {"language": "en"}
+    # Configure options
+    options = {"language": language}
     if video_context:
         options["initial_prompt"] = video_context
         

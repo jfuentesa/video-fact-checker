@@ -16,7 +16,7 @@ if not API_KEY:
 
 client = genai.Client(api_key=API_KEY)
 
-def verify_data(input_json_file, output_json_file, context_preprompt, model_name=None):
+def verify_data(input_json_file, output_json_file, context_preprompt, model_name=None, language="English"):
     # Use parameter model_name if provided, otherwise fallback to env variable
     actual_model = model_name if model_name else GEMINI_MODEL
     if not os.path.exists(input_json_file):
@@ -32,10 +32,13 @@ def verify_data(input_json_file, output_json_file, context_preprompt, model_name
     # Strict Verification Prompt
     prompt = f"""
     You are a strict Fact-Checking system.
-    Your task is to analyze a list of affirmations extracted from a video and determine if they are TRUE, FALSE, or NOT VERIFIABLE.
+    
+    IMPORTANT: You must write your response in {language}.
+    
+    Your task is to analyze a list of affirmations extracted from a video and determine if they are certain or not.
 
     GOLDEN RULE: You MUST base your judgment ONLY AND EXCLUSIVELY on the following context text (Preprompt). 
-    If an affirmation cannot be verified using ONLY this text, its MANDATORY verdict is "NOT VERIFIABLE".
+    If an affirmation cannot be verified using ONLY this text, its MANDATORY verdict is the translation for "NOT VERIFIABLE".
     Under no circumstances use your general knowledge; only use the provided text.
 
     [TRUTH CONTEXT / PREPROMPT]
@@ -47,9 +50,10 @@ def verify_data(input_json_file, output_json_file, context_preprompt, model_name
 
     Return a valid JSON that is a list of dictionaries. 
     For each original affirmation, keep "start", "end", "affirmation", and "speaker".
-    Mandatorily add these two new keys to each:
-    - "verdict": Must be either "TRUE", "FALSE", or "NOT VERIFIABLE".
-    - "reason": A brief and direct justification of your verdict based on the context text.
+    Mandatorily add these THREE new keys to each:
+    - "verdict": The verdict in {language}. Use the local equivalent for "TRUE", "FALSE" or "NOT VERIFIABLE".
+    - "reason": A brief and direct justification of your verdict in {language} based on the context text.
+    - "validity": A machine-readable boolean: true (if certainly TRUE), false (if certainly FALSE), or null (if NOT VERIFIABLE).
     """
 
     print("Verifying affirmations against your database... 🕵️‍♂️")

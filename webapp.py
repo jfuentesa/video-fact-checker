@@ -12,6 +12,17 @@ st.title("Video Fact Checker")
 st.markdown("Analyze video affirmations and compare them with your database using AI.")
 st.divider()
 
+# --- SIDEBAR CONFIGURATION ---
+st.sidebar.header("🌍 Settings")
+language = st.sidebar.selectbox(
+    "Analysis Language:",
+    ["English", "Spanish", "French", "German", "Italian", "Portuguese"],
+    index=0,
+    help="The language used for transcription and AI analysis."
+)
+st.sidebar.divider()
+st.sidebar.info(f"The system will transcribe and verify affirmations in **{language}**.")
+
 # --- INITIALIZE VIDEO TIME MEMORY ---
 if 'video_start_time' not in st.session_state:
     st.session_state.video_start_time = 0
@@ -71,7 +82,6 @@ with col1:
         selected_files = st.multiselect(
             "Context files for this analysis:", 
             options=available_files, 
-            default=st.session_state["selected_files"],
             key="selected_files"
         )
     
@@ -101,8 +111,13 @@ with col1:
             st.error("Please upload a video first.")
         else:
             try:
-                with st.spinner("Analyzing with AI... This may take a moment."):
-                    run_pipeline(skip_transcription=skip_transcription, video_context=video_context, db_text=new_text)
+                with st.spinner(f"Analyzing in {language} with AI... This may take a moment."):
+                    run_pipeline(
+                        skip_transcription=skip_transcription, 
+                        video_context=video_context, 
+                        db_text=new_text,
+                        language=language
+                    )
                 
                 st.success("Analysis completed successfully!")
                 # Reset video time and reload
@@ -151,13 +166,15 @@ with col2:
                     # Verdict text and jump button columns
                     cols_card = st.columns([4, 1])
                     
-                    with cols_card[0]:
-                        if "TRUE" in verdict:
-                            st.success(f"✅ **[{start}s - {end}s] {speaker} | TRUE**\n\n*{affirmation}*\n\n**Reason:** {reason}")
-                        elif "FALSE" in verdict:
-                            st.error(f"❌ **[{start}s - {end}s] {speaker} | FALSE**\n\n*{affirmation}*\n\n**Reason:** {reason}")
-                        else:
-                            st.warning(f"⚠️ **[{start}s - {end}s] {speaker} | NOT VERIFIABLE**\n\n*{affirmation}*\n\n**Reason:** {reason}")
+                    # Detect positivity/negativity using strict validity key
+                    validity = item.get("validity") # true, false, or null (None in Python)
+                    
+                    if validity is True:
+                        st.success(f"✅ **[{start}s - {end}s] {speaker} | {verdict}**\n\n*{affirmation}*\n\n**Reason:** {reason}")
+                    elif validity is False:
+                        st.error(f"❌ **[{start}s - {end}s] {speaker} | {verdict}**\n\n*{affirmation}*\n\n**Reason:** {reason}")
+                    else:
+                        st.warning(f"⚠️ **[{start}s - {end}s] {speaker} | {verdict}**\n\n*{affirmation}*\n\n**Reason:** {reason}")
                     
                     with cols_card[1]:
                         # Button to update video time and reload
