@@ -6,6 +6,28 @@ It uses **Whisper** (by OpenAI) for offline audio transcription and **Google Gem
 
 ---
 
+## 🌍 Potential Impact & Use Cases
+
+This tool is designed to provide horizontal, decentralized fact-checking. By grounding the AI in **your own data**, it eliminates hallucinations and ensures that verdicts are auditable and based on verifiable sources.
+
+### 🏛️ Transparency & Democracy
+- **Live Debates & Speeches**: Compare political claims against official government reports, budgets, or electoral programs in real-time.
+- **Accountability**: Verify if public statements align with historical records or official statistics (e.g., Eurostat, Census data).
+
+### 📰 Fighting Disinformation
+- **Viral Video Verification**: Quickly analyze trending social media videos against trusted scientific reports or official guidelines (e.g., WHO, NGOs).
+- **Media Literacy**: Empower users to critically analyze the content they consume by cross-referencing it with reliable documentation.
+
+### 🎓 Education & Journalism
+- **Lecture Auditing**: Ensure that recorded lectures or educational content stay consistent with the official syllabus or textbooks.
+- **Data Journalism**: Automate the tedious manual process of verifying interview facts against public databases or investigative reports.
+
+### ⚖️ Legal & Medical
+- **Statement Verification**: Compare video testimonies or meetings against existing contracts or legal regulations.
+- **Medical Accuracy**: Verify health-related video content against peer-reviewed medical journals or clinical guidelines.
+
+---
+
 ## Prerequisites
 
 Before you begin, ensure you have the following installed on your operating system:
