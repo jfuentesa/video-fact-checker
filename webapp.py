@@ -178,7 +178,7 @@ with col2:
                     
                     with cols_card[1]:
                         # Button to update video time and reload
-                        if st.button(f"⏱️ See {start}s", key=f"btn_jump_{index}"):
+                        if st.button(f"⏱️ {start}s", key=f"btn_jump_{index}"):
                             st.session_state.video_start_time = int(start)
                             st.rerun()
     else:
