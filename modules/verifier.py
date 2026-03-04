@@ -56,7 +56,7 @@ def verify_data(input_json_file, output_json_file, context_preprompt, model_name
     - "validity": A machine-readable boolean: true (if certainly TRUE), false (if certainly FALSE), or null (if NOT VERIFIABLE).
     """
 
-    print("Verifying affirmations against your database... 🕵️‍♂️")
+    print("Verifying affirmations against your database...")
     
     try:
         # Generate content forcing JSON output

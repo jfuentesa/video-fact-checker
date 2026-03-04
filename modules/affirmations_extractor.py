@@ -45,13 +45,15 @@ def extract_affirmations(input_json_file, output_json_file, video_context="", mo
 
     You must return a valid JSON with a list of dictionaries. 
     Each dictionary must have the keys: "start", "end", "affirmation", and "speaker".
-    In "speaker", indicate the name or a brief description of who says the affirmation (if you cannot deduce it, use "Unknown").
+    In "speaker", indicate ONLY the name of who says the affirmation. 
+    Do NOT include job titles, positions, or any additional information. 
+    If you cannot deduce the name, use "Unknown".
 
     Original Transcription:
     {transcription_text}
     """
 
-    print("Sending transcription to AI to filter data... ⏳")
+    print("Sending transcription to AI to filter data...")
     
     try:
         # Generate content forcing JSON output

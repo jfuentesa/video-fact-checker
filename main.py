@@ -79,7 +79,7 @@ def run_pipeline(skip_transcription=False, video_context="", db_text=None, langu
     verify_data(affirmations_file, results_file, context_database, language=language)
     
     print("\n==================================================")
-    print(f" PROCESS COMPLETED SUCCESSFULLY! 🚀")
+    print(f" PROCESS COMPLETED SUCCESSFULLY!")
     print(f" Final results are in: {results_file}")
     print("==================================================")
 
