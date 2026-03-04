@@ -26,7 +26,7 @@ goto USE_CPU
 :USE_CUDA
 echo.
 echo [Step 2] Installing dependencies + NVIDIA GPU acceleration...
-uv sync --extra cuda
+uv sync --extra cuda --index-url https://download.pytorch.org/whl/cu121
 goto END
 
 :USE_CPU

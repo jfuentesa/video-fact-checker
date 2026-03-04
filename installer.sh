@@ -38,7 +38,7 @@ read -rp "Do you want to install NVIDIA graphics acceleration? (y/N): " use_gpu
 if [[ "${use_gpu,,}" == "y" ]]; then
     echo ""
     echo "[Step 2] Installing dependencies + NVIDIA GPU acceleration..."
-    uv sync --extra cuda
+    uv sync --extra cuda --index-url https://download.pytorch.org/whl/cu121
 else
     echo ""
     echo "[Step 2] Installing standard dependencies..."
