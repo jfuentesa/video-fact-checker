@@ -1,42 +1,42 @@
 @echo off
 chcp 65001 > nul
 echo ========================================================
-echo   Instalador y Optimizador del Sistema (Windows)
+echo   System Installer and Optimizer (Windows)
 echo ========================================================
 echo.
 
-echo [Paso 1] Instalando FFmpeg (necesario para procesar video)...
+echo [Step 1] Installing FFmpeg (required for video processing)...
 winget install -e --id Gyan.FFmpeg --accept-source-agreements --accept-package-agreements
 
 echo.
 echo ========================================================
-echo OPTIMIZACIÓN DE RENDIMIENTO (Opcional)
+echo PERFORMANCE OPTIMIZATION (Optional)
 echo ========================================================
-echo Si tienes una tarjeta gráfica NVIDIA (GeForce GTX, RTX, etc.),
-echo podemos instalar la versión acelerada por GPU para que la 
-echo transcripción de los videos sea casi instantánea.
+echo If you have an NVIDIA graphics card (GeForce GTX, RTX, etc.),
+echo we can install the GPU-accelerated version so that
+echo video transcription is almost instant.
 echo.
-echo Si tienes gráficos Intel, AMD, o no estás seguro, elige N.
+echo If you have Intel or AMD graphics, or are unsure, choose N.
 echo ========================================================
-set /p usar_gpu="¿Quieres instalar la aceleración gráfica NVIDIA? (S/N): "
+set /p use_gpu="Do you want to install NVIDIA graphics acceleration? (Y/N): "
 
-if /i "%usar_gpu%"=="S" (
+if /i "%use_gpu%"=="Y" (
     echo.
-    echo [Paso 2] Preparando motor avanzado, esto descargará varios GBs...
+    echo [Step 2] Preparing advanced engine, this will download several GBs...
     pip uninstall -y torch torchvision torchaudio
     pip install torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cu118
 ) else (
     echo.
-    echo [Paso 2] Instalación estándar seleccionada. Omitiendo CUDA.
+    echo [Step 2] Standard installation selected. Skipping CUDA.
 )
 
 echo.
-echo [Paso 3] Instalando Whisper, Streamlit y el resto de librerías base...
+echo [Step 3] Installing Whisper, Streamlit, and core libraries...
 pip install -r requirements.txt
 
 echo.
 echo ========================================================
-echo ¡Instalación completada con éxito!
+echo Installation completed successfully!
 echo ========================================================
 echo.
 pause

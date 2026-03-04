@@ -1,83 +1,83 @@
-# 🕵️‍♂️ Sistema Automático de Fact-Checking en Video
+# Automatic Video Fact-Checking System
 
-Este proyecto es una herramienta de IA diseñada para extraer afirmaciones basadas en hechos de un video (mediante reconocimiento de voz) y verificarlas automáticamente contra una base de conocimientos documentada por el usuario (archivos de texto locales).
+This project is an AI tool designed to extract factual affirmations from a video (via speech recognition) and automatically verify them against a documented knowledge base (local text files).
 
-Utiliza **Whisper** (de OpenAI) para transcripción de audio offline y **Google Gemini (GenAI)** para extracción y verificación de datos.
-
----
-
-## 🛠️ Requisitos Previos
-
-Antes de empezar, asegúrate de tener instalados en tu sistema operativo:
-
-1. **Python 3.9 o superior:** [Descargar Python](https://www.python.org/downloads/) (Asegúrate de marcar "Add Python to PATH" durante la instalación).
-2. **Git:** [Descargar Git](https://git-scm.com/downloads) (Para clonar el repositorio).
-3. **Una API KEY de Google Gemini:** Es gratuita y puedes obtenerla desde [Google AI Studio](https://aistudio.google.com/app/apikey).
+It uses **Whisper** (by OpenAI) for offline audio transcription and **Google Gemini (GenAI)** for data extraction and verification.
 
 ---
 
-## 🚀 Instalación y Puesta en Marcha
+## Prerequisites
 
-Sigue estos pasos desde el momento en que obtienes el repositorio para poner el sistema en funcionamiento en **Windows**:
+Before you begin, ensure you have the following installed on your operating system:
 
-### 1. Clonar el repositorio
-Abre tu consola o terminal y clona el proyecto en tu máquina local:
+1. **Python 3.9 or higher:** [Download Python](https://www.python.org/downloads/) (Make sure to check "Add Python to PATH" during installation).
+2. **Git:** [Download Git](https://git-scm.com/downloads) (To clone the repository).
+3. **A Google Gemini API KEY:** It's free and can be obtained from [Google AI Studio](https://aistudio.google.com/app/apikey).
+
+---
+
+## Installation and Setup
+
+Follow these steps to get the system running on **Windows**:
+
+### 1. Clone the repository
+Open your console or terminal and clone the project to your local machine:
 ```bash
-git clone <URL_DEL_REPOSITORIO>
-cd <CARPETA_DEL_REPOSITORIO>/src
+git clone <REPOSITORY_URL>
+cd <REPOSITORY_FOLDER>/src
 ```
 
-### 2. Configurar la clave de la API (API Key)
-El sistema necesita conectarse a la API de Google Gemini para funcionar.
-1. En la carpeta `src`, crea un archivo nuevo llamado exactamente `.env`.
-2. Ábrelo con el bloc de notas o cualquier editor de texto y añade la siguiente línea, reemplazando `TU_CLAVE_AQUI` por la clave real que obtuviste en Google AI Studio:
+### 2. Configure the API Key
+The system needs to connect to the Google Gemini API to function.
+1. In the `src` folder, create a new file named exactly `.env`.
+2. Open it with Notepad or any text editor and add the following line, replacing `YOUR_KEY_HERE` with the actual key you obtained from Google AI Studio:
 ```env
-GEMINI_API_KEY=TU_CLAVE_AQUI
+GEMINI_API_KEY=YOUR_KEY_HERE
 ```
-3. Guarda y cierra el archivo.
+3. Save and close the file.
 
-### 3. Instalar dependencias del sistema y de Python
-Hemos preparado un instalador automático para Windows que configurará todo por ti (FFmpeg, Whisper, PyTorch, Streamlit, etc.):
+### 3. Install system and Python dependencies
+We have prepared an automatic installer for Windows that will configure everything for you (FFmpeg, Whisper, PyTorch, Streamlit, etc.):
 
-1. Haz doble clic en el archivo **`installer.bat`**.
-2. Sigue las instrucciones en pantalla. Se te preguntará si tienes una tarjeta gráfica NVIDIA para instalar la versión acelerada por GPU (recomendado si tienes una tarjeta RTX o GTX, ya que acelera la transcripción enormemente).
-3. Espera a que termine. Todo el proceso tomará varios minutos dependiendo de tu velocidad de internet.
+1. Double-click the file **`installer.bat`**.
+2. Follow the on-screen instructions. You will be asked if you have an NVIDIA graphics card to install the GPU-accelerated version (recommended if you have an RTX or GTX card, as it speeds up transcription significantly).
+3. Wait for it to finish. The entire process will take several minutes depending on your internet speed.
 
 ---
 
-## 🖥️ Uso del Sistema (Interfaz Web)
+## Using the System (Web Interface)
 
-Una vez que la instalación haya terminado de forma exitosa, arrancar el sistema es muy sencillo:
+Once the installation has successfully finished, starting the system is very simple:
 
-1. Abre tu terminal en la carpeta `src`.
-2. Ejecuta el siguiente comando para iniciar la interfaz gráfica:
+1. Open your terminal in the `src` folder.
+2. Run the following command to start the graphical interface:
 ```bash
 run_webapp.bat
 ```
-3. Se abrirá automáticamente una pestaña en tu navegador web.
+3. A tab will automatically open in your web browser.
 
-### Flujo de trabajo en la aplicación:
-* **Contexto (Preprompt):** Añade archivos `.md` o `.txt` a la carpeta `data/`. Esos serán tu "base de datos de la verdad". Dentro de la app web podrás seleccionar cuáles quieres aplicar para el análisis en bloque mediante un menú desplegable.
-* **Subir Video:** Arrastra tu video `.mp4` a la caja de subida en la sección izquierda.
-* **Información del Contexto:** Escribe un breve resumen de quiénes hablan en el video. Esto ayudará enormemente a que el sistema identifique a los ponentes.
-* **Iniciar Análisis:** Haz clic en el botón principal. El sistema transcribirá (si no seleccionaste omitir), extraerá afirmaciones factuales y dictaminará (CIERTO, FALSO o NO VALORABLE) pintando tarjetas interactivas de resultados. Podrás hacer clic en el botón con el tiempo para saltar directamente a ese momento del video.
-
----
-
-## 🧹 Desinstalación
-
-Si necesitas desmontar el entorno y las dependencias (por ejemplo, si vas a mover el bot o quieres hacer limpieza de espacio):
-* Haz doble clic en **`uninstaller.bat`**.
-* El script eliminará automáticamente las librerías de IA. Además, te consultará si también deseas desinstalar la herramienta genérica de video `FFmpeg` del equipo.
+### Application Workflow:
+* **Context Database (Preprompt):** Add `.md` or `.txt` files to the `data/` folder. These will be your "database of truth". Within the web app, you can select which ones to apply for the analysis using a dropdown menu.
+* **Upload Video:** Drag your `.mp4` video to the upload box in the left section.
+* **Context Information:** Write a brief summary of who is speaking in the video. This helps the system identify speakers much better.
+* **Start Analysis:** Click the main button. The system will transcribe (if not skipped), extract factual affirmations, and provide a verdict (**TRUE**, **FALSE**, or **NOT VERIFIABLE**) displayed as interactive results cards. You can click the time button to jump directly to that moment in the video.
 
 ---
 
-## 📂 Estructura Principal de Carpetas
+## Uninstallation
 
-* `data/` : Directorio donde debes guardar tus archivos de contexto de verdad (.md o .txt).
-* `modules/` : Archivos lógicos y de ejecución.
-* `results/` : Aquí se guarda el informe json final validado.
-* `tmp/` : Guarda archivos temporales como las transcripciones puras y afirmaciones antes del filtro.
-* `video/` : Directorio interno para alojar el video subido.
-* `webapp.py` : Aplicación GUI manejada por Streamlit.
-* `main.py` : Orquestador del pipeline.
+If you need to tear down the environment and dependencies:
+* Double-click **`uninstaller.bat`**.
+* The script will automatically remove AI libraries. It will also ask if you wish to uninstall the generic video tool `FFmpeg` from your machine.
+
+---
+
+## Main Folder Structure
+
+* `data/` : Directory where you should save your truth context files (.md or .txt).
+* `modules/` : Logical and execution files.
+* `results/` : This is where the final validated JSON report is saved.
+* `tmp/` : Stores temporary files like raw transcriptions and affirmations before filtering.
+* `video/` : Internal directory to host the uploaded video.
+* `webapp.py` : GUI application powered by Streamlit.
+* `main.py` : Pipeline orchestrator.

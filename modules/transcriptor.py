@@ -3,44 +3,44 @@ import json
 import os
 import sys
 
-def transcribe_video(ruta_video, modelo_tamano="small", contexto_video=""):
-    if not os.path.exists(ruta_video):
-        print(f"Error: No se encontró el archivo '{ruta_video}'.")
+def transcribe_video(video_path, model_size="small", video_context=""):
+    if not os.path.exists(video_path):
+        print(f"Error: File not found at '{video_path}'.")
         return None
 
-    print(f"\n[1/3] Cargando el modelo de IA Whisper ('{modelo_tamano}')...")
-    modelo = whisper.load_model(modelo_tamano)
+    print(f"\n[1/3] Loading Whisper AI model ('{model_size}')...")
+    model = whisper.load_model(model_size)
 
-    print(f"[2/3] Escuchando y transcribiendo '{ruta_video}' (esto puede tardar unos minutos)...")
+    print(f"[2/3] Listening and transcribing '{video_path}' (this may take a few minutes)...")
     
-    # Configuramos el prompt inicial si existe contexto, para guiar a Whisper con nombres propios o términos
-    opciones = {"language": "es"}
-    if contexto_video:
-        opciones["initial_prompt"] = contexto_video
+    # Configure initial prompt if context exists to guide Whisper with proper names or terms
+    options = {} # Default to auto-detect or "en" if you want to force English: {"language": "en"}
+    if video_context:
+        options["initial_prompt"] = video_context
         
-    resultado = modelo.transcribe(ruta_video, **opciones)
+    result = model.transcribe(video_path, **options)
 
-    print("[3/3] Estructurando los datos...")
-    frases_con_tiempo = []
+    print("[3/3] Structuring data...")
+    sentences_with_time = []
     
-    for segmento in resultado["segments"]:
-        frases_con_tiempo.append({
-            "start": round(segmento["start"], 2),
-            "end": round(segmento["end"], 2),
-            "text": segmento["text"].strip()
+    for segment in result["segments"]:
+        sentences_with_time.append({
+            "start": round(segment["start"], 2),
+            "end": round(segment["end"], 2),
+            "text": segment["text"].strip()
         })
 
-    return frases_con_tiempo
+    return sentences_with_time
 
 if __name__ == "__main__":
-    # Busca un video llamado "video.mp4" en la misma carpeta
-    video_entrada = "video/video.mp4" 
+    # Look for a video named "video.mp4" in the same folder
+    input_video = "video/video.mp4" 
     
-    transcripcion = transcribe_video(video_entrada, contexto_video="Se mencionan políticos como Pedro Sánchez, Yolanda Díaz, etc.")
+    transcription = transcribe_video(input_video, video_context="Discussing technology, AI, and verification.")
     
-    if transcripcion:
-        # Guardamos el resultado en un archivo JSON para el Paso 3
-        archivo_salida = "tmp/output_transcription.json"
-        with open(archivo_salida, "w", encoding="utf-8") as f:
-            json.dump(transcripcion, f, indent=4, ensure_ascii=False)
+    if transcription:
+        # Save results to a JSON file for Step 3
+        output_file = "tmp/output_transcription.json"
+        with open(output_file, "w", encoding="utf-8") as f:
+            json.dump(transcription, f, indent=4, ensure_ascii=False)
             

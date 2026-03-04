@@ -2,169 +2,167 @@ import streamlit as st
 import json
 import os
 
-# Importamos TU pipeline desde tu archivo main.py
+# Import your pipeline from main.py
 from main import run_pipeline 
 
-# Configuración de la página
-st.set_page_config(page_title="Fact-Checker AI", page_icon="🕵️‍♂️", layout="wide")
+# Page configuration
+st.set_page_config(page_title="AI Fact-Checker", page_icon="🕵️‍♂️", layout="wide")
 
-st.title("🕵️‍♂️ Sistema Automático de Fact-Checking en Video")
-st.markdown("Analiza las afirmaciones de un video y compáralas con tu base de datos mediante IA.")
+st.title("🕵️‍♂️ Automatic Video Fact-Checking System")
+st.markdown("Analyze video affirmations and compare them with your database using AI.")
 st.divider()
 
-# --- INICIALIZAMOS LA MEMORIA DEL TIEMPO DEL VIDEO ---
+# --- INITIALIZE VIDEO TIME MEMORY ---
 if 'video_start_time' not in st.session_state:
     st.session_state.video_start_time = 0
 
-# Layout en dos columnas
+# Two-column layout
 col1, col2 = st.columns([1, 1])
 
 with col1:
-    st.header("1️⃣ Video y Contexto")
+    st.header("1️⃣ Video and Context")
     
-    # --- NOVEDAD 1: SUBIDA DE VIDEO DINÁMICA ---
-    archivo_subido = st.file_uploader("📥 Arrastra o sube aquí tu video (MP4)", type=["mp4", "mov", "avi"])
-    ruta_video = "video/video.mp4"
+    # --- DYNAMIC VIDEO UPLOAD ---
+    uploaded_file = st.file_uploader("📥 Drag or upload your video here (MP4)", type=["mp4", "mov", "avi"])
+    video_path = "video/video.mp4"
     
-    # Si el usuario sube un archivo, lo guardamos machacando el anterior
-    if archivo_subido is not None:
+    # If the user uploads a file, we save it, overwriting the previous one
+    if uploaded_file is not None:
         os.makedirs("video", exist_ok=True)
-        with open(ruta_video, "wb") as f:
-            f.write(archivo_subido.read())
-        # Reseteamos el contador de tiempo al subir un video nuevo
+        with open(video_path, "wb") as f:
+            f.write(uploaded_file.read())
+        # Reset time counter when uploading a new video
         st.session_state.video_start_time = 0
-        st.success("¡Video cargado y listo para analizar!")
+        st.success("Video uploaded and ready for analysis!")
     
-    # Mostrar el video actual (AHORA OBEDECE A LA MEMORIA DE TIEMPO)
-    if os.path.exists(ruta_video):
-        st.video(ruta_video, start_time=st.session_state.video_start_time)
+    # Show current video (respecting time memory)
+    if os.path.exists(video_path):
+        st.video(video_path, start_time=st.session_state.video_start_time)
     else:
-        st.info("Sube un video para poder previsualizarlo.")
+        st.info("Upload a video to preview it.")
 
-    st.subheader("📚 Base de Datos (Preprompt)")
+    st.subheader("📚 Context Database (Preprompt)")
     
-    # --- MULTISELECT DE ARCHIVOS ---
+    # --- MULTISELECT FILES ---
     os.makedirs("data", exist_ok=True)
-    archivos_disponibles = [f for f in os.listdir("data") if f.endswith((".md", ".txt"))]
+    available_files = [f for f in os.listdir("data") if f.endswith((".md", ".txt"))]
     
-    if not archivos_disponibles:
-        st.warning("No hay archivos en la carpeta 'data/'. Por favor, añade documentos de contexto.")
-        archivos_seleccionados = []
+    if not available_files:
+        st.warning("No files in the 'data/' folder. Please add context documents.")
+        selected_files = []
     else:
-        # Inicializamos en session_state si no existe, con todos marcados por defecto
+        # Initialize in session_state if it doesn't exist, all marked by default
         if "selected_files" not in st.session_state:
-            st.session_state["selected_files"] = archivos_disponibles
+            st.session_state["selected_files"] = available_files
             
         def select_all():
-            st.session_state["selected_files"] = archivos_disponibles
+            st.session_state["selected_files"] = available_files
             
         def deselect_all():
             st.session_state["selected_files"] = []
 
-        # Botones para marcar o desmarcar rápidamente
+        # Buttons to quickly mark or unmark all
         col_btn1, col_btn2, _ = st.columns([1.2, 1.2, 3])
         with col_btn1:
-            st.button("✅ Seleccionar todos", on_click=select_all, use_container_width=True)
+            st.button("✅ Select All", on_click=select_all, use_container_width=True)
         with col_btn2:
-            st.button("❌ Quitar todos", on_click=deselect_all, use_container_width=True)
+            st.button("❌ Deselect All", on_click=deselect_all, use_container_width=True)
             
-        archivos_seleccionados = st.multiselect(
-            "Archivos de contexto para este análisis:", 
-            options=archivos_disponibles, 
+        selected_files = st.multiselect(
+            "Context files for this analysis:", 
+            options=available_files, 
             default=st.session_state["selected_files"],
             key="selected_files"
         )
     
-    # Leer y concatenar los archivos seleccionados
+    # Read and concatenate selected files
     db_content = ""
-    for ar in archivos_seleccionados:
-        ruta_ar = os.path.join("data", ar)
-        with open(ruta_ar, "r", encoding="utf-8") as f:
-            db_content += f"\n\n--- Fuente: {ar} ---\n\n" + f.read()
+    for filename in selected_files:
+        path = os.path.join("data", filename)
+        with open(path, "r", encoding="utf-8") as f:
+            db_content += f"\n\n--- Source: {filename} ---\n\n" + f.read()
             
     db_content = db_content.strip()
     
-    # Mostrar el texto y permitir edición en memoria
-    nuevo_texto = st.text_area("Revisa o edita el contexto aquí (los cambios manuales aquí afectarán a este análisis pero NO sobreescribirán los archivos):", value=db_content, height=200)
+    # Show text and allow in-memory editing
+    new_text = st.text_area("Review or edit context here (manual changes here affect this analysis but WON'T overwrite files):", value=db_content, height=200)
 
-    st.subheader("⚙️ Procesamiento")
+    st.subheader("⚙️ Processing")
     
-    # --- NOVEDAD: CONTEXTO DEL VIDEO ---
-    contexto_video = st.text_input("Contexto del video, ¿quién habla? ¿sobre qué? Indica también los términos que el reconocimiento de voz no entienda.", placeholder="Ejemplo: Yolanda Díaz y Alberto Núñez Feijoo hablan sobre inmigracion.", help="Al darle a la IA información de quiénes salen, identificará a los 'hablantes' mejor.")
+    # --- VIDEO CONTEXT ---
+    video_context = st.text_input("Video context, who is speaking? what is it about? Also indicate terms that speech recognition might not understand.", placeholder="Example: Person X and Person Y talk about economics.", help="Providing context helps the AI identify speakers better.")
     
-    # --- NOVEDAD 2: CHECKBOX PARA SALTAR TRANSCRIPCIÓN ---
-    saltar_transcripcion = st.checkbox("⏭️ Saltar transcripción (usar la anterior para ir más rápido)", 
-                                       help="Si ya transcribiste este video y solo has cambiado la base de datos, marca esta casilla. Ahorrarás mucho tiempo.")
+    # --- SKIP TRANSCRIPTION CHECKBOX ---
+    skip_transcription = st.checkbox("⏭️ Skip transcription (use previous results to go faster)", 
+                                       help="If you already transcribed this video and only changed the database, check this box to save time.")
 
-    if st.button("▶️ Iniciar Análisis", type="primary", use_container_width=True):
-        if not os.path.exists(ruta_video) and not saltar_transcripcion:
-            st.error("Por favor, sube un video primero.")
+    if st.button("▶️ Start Analysis", type="primary", use_container_width=True):
+        if not os.path.exists(video_path) and not skip_transcription:
+            st.error("Please upload a video first.")
         else:
             try:
-                with st.spinner("Analizando con Inteligencia Artificial... Esto puede tardar un poco."):
-                    run_pipeline(skip_transcription=saltar_transcripcion, contexto_video=contexto_video, texto_db=nuevo_texto)
+                with st.spinner("Analyzing with AI... This may take a moment."):
+                    run_pipeline(skip_transcription=skip_transcription, video_context=video_context, db_text=new_text)
                 
-                st.success("¡Análisis completado con éxito!")
-                # Reseteamos el tiempo del video y recargamos
+                st.success("Analysis completed successfully!")
+                # Reset video time and reload
                 st.session_state.video_start_time = 0
                 st.rerun() 
             except Exception as e:
                 error_str = str(e)
                 import ast
                 try:
-                    # La API de Google devuelve un string que contiene la representación de un diccionario Python.
-                    # Buscamos dónde empieza el diccionario e intentamos extraer solo el "message".
+                    # Google API might return a string containing a Python dict representation.
                     dict_start = error_str.find("{")
                     if dict_start != -1:
                         error_dict = ast.literal_eval(error_str[dict_start:])
                         clean_msg = error_dict.get("error", {}).get("message", error_str)
                         st.error(f"⚠️ Error: {clean_msg}")
                     else:
-                        st.error(f"Hubo un error al procesar el análisis: {error_str}")
+                        st.error(f"An error occurred during processing: {error_str}")
                 except Exception:
-                    # Si falla el parseo, caemos en mostrar el error completo por si es de otra cosa
-                    st.error(f"Hubo un error al procesar el análisis: {error_str}") 
+                    st.error(f"An error occurred during processing: {error_str}") 
 
 with col2:
-    st.header("2️⃣ Informe de Resultados")
-    ruta_resultados = "results/final_results.json"
+    st.header("2️⃣ Results Report")
+    results_path = "results/final_results.json"
     
-    if os.path.exists(ruta_resultados):
-        with open(ruta_resultados, "r", encoding="utf-8") as f:
+    if os.path.exists(results_path):
+        with open(results_path, "r", encoding="utf-8") as f:
             try:
-                resultados = json.load(f)
+                results = json.load(f)
             except json.JSONDecodeError:
-                resultados = []
+                results = []
                 
-        if not resultados:
-            st.info("No hay afirmaciones verificables en el archivo de resultados.")
+        if not results:
+            st.info("No verifiable affirmations found in the results file.")
         else:
-            # Dibujar tarjetas de colores según el veredicto
-            for index, item in enumerate(resultados):
-                inicio = item.get("start", item.get("inicio", 0))
-                fin = item.get("end", item.get("fin", 0))
-                afirmacion = item.get("affirmation", item.get("afirmacion", ""))
-                veredicto = str(item.get("verdict", "")).upper()
-                motivo = item.get("reason", "")
-                speaker = item.get("speaker", "Desconocido")
+            # Draw color-coded cards based on verdict
+            for index, item in enumerate(results):
+                start = item.get("start", 0)
+                end = item.get("end", 0)
+                affirmation = item.get("affirmation", "")
+                verdict = str(item.get("verdict", "")).upper()
+                reason = item.get("reason", "")
+                speaker = item.get("speaker", "Unknown")
 
-                # Contenedor para la tarjeta (permite poner el botón ordenado)
+                # Card container
                 with st.container(border=True):
-                    # Fila para el texto del veredicto y el botón de salto
+                    # Verdict text and jump button columns
                     cols_card = st.columns([4, 1])
                     
                     with cols_card[0]:
-                        if "CIERTO" in veredicto:
-                            st.success(f"✅ **[{inicio}s - {fin}s] {speaker} | CIERTO**\n\n*{afirmacion}*\n\n**Motivo:** {motivo}")
-                        elif "FALSO" in veredicto:
-                            st.error(f"❌ **[{inicio}s - {fin}s] {speaker} | FALSO**\n\n*{afirmacion}*\n\n**Motivo:** {motivo}")
+                        if "TRUE" in verdict:
+                            st.success(f"✅ **[{start}s - {end}s] {speaker} | TRUE**\n\n*{affirmation}*\n\n**Reason:** {reason}")
+                        elif "FALSE" in verdict:
+                            st.error(f"❌ **[{start}s - {end}s] {speaker} | FALSE**\n\n*{affirmation}*\n\n**Reason:** {reason}")
                         else:
-                            st.warning(f"⚠️ **[{inicio}s - {fin}s] {speaker} | NO VALORABLE**\n\n*{afirmacion}*\n\n**Motivo:** {motivo}")
+                            st.warning(f"⚠️ **[{start}s - {end}s] {speaker} | NOT VERIFIABLE**\n\n*{affirmation}*\n\n**Reason:** {reason}")
                     
                     with cols_card[1]:
-                        # El botón que actualiza la variable de tiempo y recarga la página
-                        if st.button(f"⏱️ Ver {inicio}s", key=f"btn_jump_{index}"):
-                            st.session_state.video_start_time = int(inicio)
+                        # Button to update video time and reload
+                        if st.button(f"⏱️ See {start}s", key=f"btn_jump_{index}"):
+                            st.session_state.video_start_time = int(start)
                             st.rerun()
     else:
-        st.info("Aún no hay resultados para mostrar. Haz clic en 'Iniciar Análisis' en la columna izquierda.")
+        st.info("No results to show yet. Click 'Start Analysis' in the left column.")

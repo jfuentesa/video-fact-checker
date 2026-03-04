@@ -4,55 +4,55 @@ from dotenv import load_dotenv
 from google import genai
 from google.genai import types
 
-# Cargar variables de entorno desde el archivo .env
+# Load environment variables from .env file
 load_dotenv()
 
-# Obtener la API KEY desde el entorno
+# Get API KEY from environment
 API_KEY = os.getenv("GEMINI_API_KEY")
 
 if not API_KEY:
-    raise ValueError("No se encontró la API KEY. Asegúrate de configurar GEMINI_API_KEY en el archivo .env")
+    raise ValueError("API KEY not found. Please set GEMINI_API_KEY in the .env file.")
 
 client = genai.Client(api_key=API_KEY)
 
-def verificar_datos(archivo_json_entrada, archivo_json_salida, preprompt_contexto):
-    if not os.path.exists(archivo_json_entrada):
-        print(f"Error: No se encontró el archivo {archivo_json_entrada}")
+def verify_data(input_json_file, output_json_file, context_preprompt):
+    if not os.path.exists(input_json_file):
+        print(f"Error: File not found at {input_json_file}")
         return
 
-    # Leer las afirmaciones del Paso 3
-    with open(archivo_json_entrada, "r", encoding="utf-8") as f:
-        afirmaciones = json.load(f)
+    # Read affirmations from Step 2
+    with open(input_json_file, "r", encoding="utf-8") as f:
+        affirmations = json.load(f)
 
-    texto_afirmaciones = json.dumps(afirmaciones, ensure_ascii=False)
+    affirmations_text = json.dumps(affirmations, ensure_ascii=False)
 
-    # El Prompt Estricto de Verificación
+    # Strict Verification Prompt
     prompt = f"""
-    Eres un sistema estricto de Fact-Checking (Verificación de hechos).
-    Tu tarea es analizar una lista de afirmaciones extraídas de un video y comprobar si son ciertas, FALSAS o NO VALORABLES.
+    You are a strict Fact-Checking system.
+    Your task is to analyze a list of affirmations extracted from a video and determine if they are TRUE, FALSE, or NOT VERIFIABLE.
 
-    REGLA DE ORO: DEBES basarte ÚNICA Y EXCLUSIVAMENTE en el siguiente texto de contexto (Preprompt). 
-    Si una afirmación no se puede comprobar usando SOLO este texto, su veredicto OBLIGATORIO es "NO VALORABLE".
-    Bajo ningún concepto uses tu conocimiento general de internet, solo mi texto.
+    GOLDEN RULE: You MUST base your judgment ONLY AND EXCLUSIVELY on the following context text (Preprompt). 
+    If an affirmation cannot be verified using ONLY this text, its MANDATORY verdict is "NOT VERIFIABLE".
+    Under no circumstances use your general knowledge; only use the provided text.
 
-    [CONTEXTO DE VERDAD / PREPROMPT]
-    {preprompt_contexto}
-    [/CONTEXTO DE VERDAD]
+    [TRUTH CONTEXT / PREPROMPT]
+    {context_preprompt}
+    [/TRUTH CONTEXT]
 
-    A continuación te paso la lista de afirmaciones en formato JSON:
-    {texto_afirmaciones}
+    Here is the list of affirmations in JSON format:
+    {affirmations_text}
 
-    Devuelve un JSON válido que sea una lista de diccionarios. 
-    Por cada afirmación original, mantén "start", "end", "affirmation" y "speaker".
-    Añade obligatoriamente estas dos claves nuevas a cada una:
-    - "verdict": Solo puede ser "CIERTO", "FALSO" o "NO VALORABLE".
-    - "reason": Una breve y directa justificación de tu veredicto basada en el texto del contexto.
+    Return a valid JSON that is a list of dictionaries. 
+    For each original affirmation, keep "start", "end", "affirmation", and "speaker".
+    Mandatorily add these two new keys to each:
+    - "verdict": Must be either "TRUE", "FALSE", or "NOT VERIFIABLE".
+    - "reason": A brief and direct justification of your verdict based on the context text.
     """
 
-    print("Verificando las afirmaciones contra tu base de datos... 🕵️‍♂️")
+    print("Verifying affirmations against your database... 🕵️‍♂️")
     
     try:
-        # Usamos el modelo que descubrimos que te funciona
+        # Generate content forcing JSON output
         response = client.models.generate_content(
             model='models/gemini-2.5-flash', 
             contents=prompt,
@@ -61,27 +61,27 @@ def verificar_datos(archivo_json_entrada, archivo_json_salida, preprompt_context
             ),
         )
 
-        resultado_verificacion = json.loads(response.text)
+        verification_results = json.loads(response.text)
 
-        # Guardamos el JSON final con los veredictos
-        with open(archivo_json_salida, "w", encoding="utf-8") as f:
-            json.dump(resultado_verificacion, f, indent=4, ensure_ascii=False)
+        # Save the final JSON with verdicts
+        with open(output_json_file, "w", encoding="utf-8") as f:
+            json.dump(verification_results, f, indent=4, ensure_ascii=False)
 
-        print(f"\n¡Verificación completada con éxito! Se han analizado {len(resultado_verificacion)} datos.")
-        print(f"Archivo final guardado en: {archivo_json_salida}")
+        print(f"\nVerification completed successfully! Analyzed {len(verification_results)} items.")
+        print(f"Final file saved at: {output_json_file}")
 
     except Exception as e:
-        print("\nHubo un error al procesar la respuesta de la IA:", e)
+        print("\nError processing AI response:", e)
         raise e
 
 if __name__ == "__main__":
-    # Lee la base de datos (preprompt) desde el archivo de texto
-    archivo_db = "data/database.md"
+    # Read database (preprompt) from markdown file
+    db_file = "data/database.md"
     
-    if not os.path.exists(archivo_db):
-        print(f"Error: No se encontró el archivo '{archivo_db}'. Por favor créalo.")
+    if not os.path.exists(db_file):
+        print(f"Error: File '{db_file}' not found. Please create it.")
     else:
-        with open(archivo_db, "r", encoding="utf-8") as f:
-            mi_base_de_datos = f.read()
+        with open(db_file, "r", encoding="utf-8") as f:
+            context_db = f.read()
             
-        verificar_datos("tmp/filtered_affirmations.json", "tmp/final_results.json", mi_base_de_datos)
+        verify_data("tmp/filtered_affirmations.json", "tmp/final_results.json", context_db)

@@ -4,89 +4,89 @@ import argparse
 
 from modules.transcriptor import transcribe_video
 from modules.affirmations_extractor import extract_affirmations
-from modules.verifier import verificar_datos
+from modules.verifier import verify_data
 
-def run_pipeline(skip_transcription=False, contexto_video="", texto_db=None):
+def run_pipeline(skip_transcription=False, video_context="", db_text=None):
     print("==================================================")
-    print(" INICIANDO PIPELINE DE VIDEO ANÁLISIS")
+    print(" INITIATING VIDEO ANALYSIS PIPELINE")
     print("==================================================\n")
 
-    # Archivos y rutas configurables
-    video_entrada = "video/video.mp4" 
-    archivo_transcripcion = "tmp/output_transcription.json"
-    archivo_afirmaciones = "tmp/filtered_affirmations.json"
-    archivo_final = "results/final_results.json"
-    archivo_db = "data/database.md"
+    # Configurable files and paths
+    input_video = "video/video.mp4" 
+    transcription_file = "tmp/output_transcription.json"
+    affirmations_file = "tmp/filtered_affirmations.json"
+    results_file = "results/final_results.json"
+    db_file = "data/database.md"
     
-    # Nos aseguramos de que el directorio tmp exista
+    # Ensure directories exist
     os.makedirs("tmp", exist_ok=True)
     os.makedirs("results", exist_ok=True)
     
     # -------------------------------------------------------------
-    # PASO 1: Transcripción
+    # STEP 1: Transcription
     # -------------------------------------------------------------
     if not skip_transcription:
-        print(">>> PASO 1: TRANSCRIPCIÓN DEL VIDEO")
-        if not os.path.exists(video_entrada):
-            raise FileNotFoundError(f"No se encontró el video en '{video_entrada}', cancelando el pipeline.")
+        print(">>> STEP 1: VIDEO TRANSCRIPTION")
+        if not os.path.exists(input_video):
+            raise FileNotFoundError(f"Video not found at '{input_video}', cancelling pipeline.")
             
-        transcripcion = transcribe_video(video_entrada, contexto_video=contexto_video)
-        if transcripcion:
-            with open(archivo_transcripcion, "w", encoding="utf-8") as f:
-                json.dump(transcripcion, f, indent=4, ensure_ascii=False)
+        transcription = transcribe_video(input_video, video_context=video_context)
+        if transcription:
+            with open(transcription_file, "w", encoding="utf-8") as f:
+                json.dump(transcription, f, indent=4, ensure_ascii=False)
         else:
-            raise RuntimeError("La transcripción ha fallado, cancelando el pipeline.")
+            raise RuntimeError("Transcription failed, cancelling pipeline.")
     else:
-        print(">>> PASO 1: TRANSCRIPCIÓN DEL VIDEO (SALTADO)")
-        if not os.path.exists(archivo_transcripcion):
-            print(f"Advertencia: Se omitió la transcripción pero no existe el archivo '{archivo_transcripcion}'. El paso 2 fallará.")
+        print(">>> STEP 1: VIDEO TRANSCRIPTION (SKIPPED)")
+        if not os.path.exists(transcription_file):
+            print(f"Warning: Transcription skipped but '{transcription_file}' does not exist. Step 2 will fail.")
         
     # -------------------------------------------------------------
-    # PASO 2: Extracción de afirmaciones
+    # STEP 2: Affirmations Extraction
     # -------------------------------------------------------------
-    print("\n>>> PASO 2: EXTRACCIÓN DE AFIRMACIONES DEL TEXTO")
-    if not os.path.exists(archivo_transcripcion):
-        raise FileNotFoundError(f"No se encontró '{archivo_transcripcion}' para analizar.")
+    print("\n>>> STEP 2: EXTRACTING AFFIRMATIONS FROM TEXT")
+    if not os.path.exists(transcription_file):
+        raise FileNotFoundError(f"'{transcription_file}' not found for analysis.")
         
-    extract_affirmations(archivo_transcripcion, archivo_afirmaciones, contexto_video)
+    extract_affirmations(transcription_file, affirmations_file, video_context)
 
     # -------------------------------------------------------------
-    # PASO 3: Fact-Checking / Verificación
+    # STEP 3: Fact-Checking / Verification
     # -------------------------------------------------------------
-    print("\n>>> PASO 3: FACT-CHECKING DE LAS AFIRMACIONES")
-    if not os.path.exists(archivo_afirmaciones):
-        raise FileNotFoundError(f"No se encontraron afirmaciones filtradas en '{archivo_afirmaciones}'.")
+    print("\n>>> STEP 3: FACT-CHECKING AFFIRMATIONS")
+    if not os.path.exists(affirmations_file):
+        raise FileNotFoundError(f"No filtered affirmations found in '{affirmations_file}'.")
         
-    if texto_db is not None:
-        mi_base_de_datos = texto_db
+    if db_text is not None:
+        context_database = db_text
     else:
-        if not os.path.exists(archivo_db):
-             raise FileNotFoundError(f"No se encontró la base de datos de contexto en '{archivo_db}'. Por favor créala.")
-        with open(archivo_db, "r", encoding="utf-8") as f:
-            mi_base_de_datos = f.read()
+        if not os.path.exists(db_file):
+             raise FileNotFoundError(f"Context database '{db_file}' not found. Please create it.")
+        with open(db_file, "r", encoding="utf-8") as f:
+            context_database = f.read()
             
-    verificar_datos(archivo_afirmaciones, archivo_final, mi_base_de_datos)
+    verify_data(affirmations_file, results_file, context_database)
     
     print("\n==================================================")
-    print(f" PROCESO COMPLETADO EXITOSAMENTE! 🚀")
-    print(f" Los resultados finales están en: {archivo_final}")
+    print(f" PROCESS COMPLETED SUCCESSFULLY! 🚀")
+    print(f" Final results are in: {results_file}")
     print("==================================================")
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description="Ejecutar el pipeline de video análisis.")
+    parser = argparse.ArgumentParser(description="Run the video analysis pipeline.")
     parser.add_argument(
         "--skip-transcription", 
         action="store_true", 
-        help="Omite el paso de transcripción del video (útil si ya tienes el JSON generado)"
+        help="Skip the video transcription step (useful if you already have the generated JSON)"
     )
     
     parser.add_argument(
         "--context", 
         type=str,
         default="",
-        help="Contexto sobre quiénes están hablando en el video para ayudar a la IA (ej. 'Hablan X e Y')"
+        help="Context about who is speaking in the video to help the AI (e.g. 'Person X and Person Y are talking')"
     )
     
     args = parser.parse_args()
     
-    run_pipeline(skip_transcription=args.skip_transcription, contexto_video=args.context)
+    run_pipeline(skip_transcription=args.skip_transcription, video_context=args.context)

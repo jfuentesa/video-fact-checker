@@ -4,52 +4,50 @@ from dotenv import load_dotenv
 from google import genai
 from google.genai import types
 
-# Cargar variables de entorno desde el archivo .env
+# Load environment variables from .env file
 load_dotenv()
 
-# Obtener la API KEY desde el entorno
+# Get API KEY from environment
 API_KEY = os.getenv("GEMINI_API_KEY")
 
 if not API_KEY:
-    raise ValueError("No se encontró la API KEY. Asegúrate de configurar GEMINI_API_KEY en el archivo .env")
+    raise ValueError("API KEY not found. Please set GEMINI_API_KEY in the .env file.")
 
-# Inicializamos el cliente con la nueva librería
+# Initialize client with the new library
 client = genai.Client(api_key=API_KEY)
 
-
-
-def extract_affirmations(archivo_json_entrada, archivo_json_salida, contexto_video=""):
-    if not os.path.exists(archivo_json_entrada):
-        print(f"Error: No se encontró el archivo {archivo_json_entrada}")
+def extract_affirmations(input_json_file, output_json_file, video_context=""):
+    if not os.path.exists(input_json_file):
+        print(f"Error: File not found at {input_json_file}")
         return
 
-    # Leer la transcripción del Paso 2
-    with open(archivo_json_entrada, "r", encoding="utf-8") as f:
-        transcripcion = json.load(f)
+    # Read transcription from Step 1
+    with open(input_json_file, "r", encoding="utf-8") as f:
+        transcription = json.load(f)
 
-    texto_transcripcion = json.dumps(transcripcion, ensure_ascii=False)
+    transcription_text = json.dumps(transcription, ensure_ascii=False)
 
-    # El Prompt
+    # The Prompt
     prompt = f"""
-    Eres un asistente experto en análisis de datos. Tu objetivo es filtrar la siguiente transcripción de un video.
-    Ignora los saludos, despedidas, opiniones subjetivas, chistes o frases vacías.
-    Extrae ÚNICAMENTE las frases que contengan afirmaciones de hechos, datos objetivos o métricas que puedan ser verificadas (fact-checking).
+    You are an expert data analysis assistant. Your goal is to filter the following video transcription.
+    Ignore greetings, farewells, subjective opinions, jokes, or filler phrases.
+    Extract ONLY sentences containing factual affirmations, objective data, or metrics that can be verified (fact-checking).
 
-    Contexto sobre el video (te ayudará a identificar quién habla):
-    {contexto_video if contexto_video else "No especificado."}
+    Video context (will help you identify who is speaking):
+    {video_context if video_context else "Not specified."}
 
-    Debes devolver un JSON válido con una lista de diccionarios. 
-    Cada diccionario debe tener las claves: "start", "end", "affirmation" y "speaker".
-    En "speaker", indica el nombre o una descripción breve de quién enuncia la afirmación (si no puedes deducirlo, pon "Desconocido").
+    You must return a valid JSON with a list of dictionaries. 
+    Each dictionary must have the keys: "start", "end", "affirmation", and "speaker".
+    In "speaker", indicate the name or a brief description of who says the affirmation (if you cannot deduce it, use "Unknown").
 
-    Transcripción original:
-    {texto_transcripcion}
+    Original Transcription:
+    {transcription_text}
     """
 
-    print("Enviando transcripción a la IA para filtrar datos... ⏳")
+    print("Sending transcription to AI to filter data... ⏳")
     
     try:
-        # Generamos el contenido forzando salida JSON
+        # Generate content forcing JSON output
         response = client.models.generate_content(
             model='models/gemini-2.5-flash',
             contents=prompt,
@@ -58,20 +56,20 @@ def extract_affirmations(archivo_json_entrada, archivo_json_salida, contexto_vid
             ),
         )
 
-        # Cargamos el texto directamente a JSON
-        afirmaciones = json.loads(response.text)
+        # Load text directly to JSON
+        affirmations = json.loads(response.text)
 
-        # Guardamos el nuevo JSON limpio
-        with open(archivo_json_salida, "w", encoding="utf-8") as f:
-            json.dump(afirmaciones, f, indent=4, ensure_ascii=False)
+        # Save the new clean JSON
+        with open(output_json_file, "w", encoding="utf-8") as f:
+            json.dump(affirmations, f, indent=4, ensure_ascii=False)
 
-        print(f"\n¡Éxito! Se han extraído {len(afirmaciones)} afirmaciones verificables.")
-        print(f"Guardado en: {archivo_json_salida}")
+        print(f"\nSuccess! Extracted {len(affirmations)} verifiable affirmations.")
+        print(f"Saved to: {output_json_file}")
 
     except Exception as e:
-        print("\nHubo un error al procesar la respuesta de la IA:", e)
+        print("\nError processing AI response:", e)
         raise e
 
 if __name__ == "__main__":
-    # Asegúrate de que los nombres de los archivos coinciden con los de tu carpeta
+    # Ensure file names match your folder structure
     extract_affirmations("tmp/output_transcription.json", "tmp/filtered_affirmations.json")

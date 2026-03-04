@@ -1,40 +1,40 @@
 @echo off
 chcp 65001 > nul
 echo ========================================================
-echo   Desinstalador del Sistema de Video Análisis (Windows)
+echo   Video Analysis System Uninstaller (Windows)
 echo ========================================================
 echo.
 
-echo [Paso 1] Desinstalando librerías base (Whisper, GenAI, Streamlit)...
+echo [Step 1] Uninstalling core libraries (Whisper, GenAI, Streamlit)...
 pip uninstall -r requirements.txt -y
 
 echo.
-echo [Paso 2] Desinstalando dependencias adicionales (dotenv)...
+echo [Step 2] Uninstalling additional dependencies (dotenv)...
 pip uninstall python-dotenv -y
 
 echo.
-echo [Paso 3] Desinstalando motor de aceleración por GPU / PyTorch...
+echo [Step 3] Uninstalling GPU acceleration engine / PyTorch...
 pip uninstall torch torchvision torchaudio -y
 
 echo.
 echo ========================================================
-echo FFmpeg es un procesador de audio/video de uso general.
-echo Es probable que otros programas de tu equipo lo usen.
+echo FFmpeg is a general-purpose audio/video processor.
+echo Other programs on your computer may be using it.
 echo ========================================================
-set /p desinstalar_ffmpeg="¿Quieres desinstalar FFmpeg también? (S/N): "
+set /p remove_ffmpeg="Do you want to uninstall FFmpeg too? (Y/N): "
 
-if /i "%desinstalar_ffmpeg%"=="S" (
+if /i "%remove_ffmpeg%"=="Y" (
     echo.
-    echo [Paso 4] Desinstalando FFmpeg...
+    echo [Step 4] Uninstalling FFmpeg...
     winget uninstall -e --id Gyan.FFmpeg
 ) else (
     echo.
-    echo [Paso 4] Conservando FFmpeg en el sistema...
+    echo [Step 4] Keeping FFmpeg on the system...
 )
 
 echo.
 echo ========================================================
-echo ¡Desinstalación completada con éxito!
+echo Uninstallation completed successfully!
 echo ========================================================
 echo.
 pause
