@@ -7,15 +7,18 @@ from google.genai import types
 # Load environment variables from .env file
 load_dotenv()
 
-# Get API KEY from environment
+# Get API KEY and model from environment
 API_KEY = os.getenv("GEMINI_API_KEY")
+GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
 
 if not API_KEY:
     raise ValueError("API KEY not found. Please set GEMINI_API_KEY in the .env file.")
 
 client = genai.Client(api_key=API_KEY)
 
-def verify_data(input_json_file, output_json_file, context_preprompt):
+def verify_data(input_json_file, output_json_file, context_preprompt, model_name=None):
+    # Use parameter model_name if provided, otherwise fallback to env variable
+    actual_model = model_name if model_name else GEMINI_MODEL
     if not os.path.exists(input_json_file):
         print(f"Error: File not found at {input_json_file}")
         return
@@ -54,7 +57,7 @@ def verify_data(input_json_file, output_json_file, context_preprompt):
     try:
         # Generate content forcing JSON output
         response = client.models.generate_content(
-            model='models/gemini-2.5-flash', 
+            model=actual_model, 
             contents=prompt,
             config=types.GenerateContentConfig(
                 response_mime_type="application/json",
