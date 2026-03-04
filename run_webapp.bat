@@ -1,2 +1,3 @@
 @echo off
-streamlit run webapp.py
+chcp 65001 > nul
+uv run streamlit run webapp.py

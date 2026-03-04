@@ -1,0 +1,18 @@
+[project]
+name = "video-fact-checker"
+version = "0.1.0"
+description = "Automatic video fact-checking system using a transcription model and a LLM model."
+requires-python = ">=3.9"
+dependencies = [
+    "openai-whisper",
+    "google-genai",
+    "streamlit",
+    "python-dotenv",
+]
+
+[project.optional-dependencies]
+cuda = [
+    "torch",
+    "torchvision",
+    "torchaudio",
+]

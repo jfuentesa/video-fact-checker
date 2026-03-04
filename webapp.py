@@ -6,9 +6,9 @@ import os
 from main import run_pipeline 
 
 # Page configuration
-st.set_page_config(page_title="AI Fact-Checker", page_icon="🕵️‍♂️", layout="wide")
+st.set_page_config(page_title="Video Fact Checker", page_icon="🕵️‍♂️", layout="wide")
 
-st.title("🕵️‍♂️ Automatic Video Fact-Checking System")
+st.title("Video Fact Checker")
 st.markdown("Analyze video affirmations and compare them with your database using AI.")
 st.divider()
 

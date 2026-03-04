@@ -5,16 +5,13 @@ echo   Video Analysis System Uninstaller (Windows)
 echo ========================================================
 echo.
 
-echo [Step 1] Uninstalling core libraries (Whisper, GenAI, Streamlit)...
-pip uninstall -r requirements.txt -y
-
-echo.
-echo [Step 2] Uninstalling additional dependencies (dotenv)...
-pip uninstall python-dotenv -y
-
-echo.
-echo [Step 3] Uninstalling GPU acceleration engine / PyTorch...
-pip uninstall torch torchvision torchaudio -y
+echo Removing virtual environment created by uv...
+if exist ".venv" (
+    rmdir /s /q .venv
+    echo Virtual environment (.venv) removed successfully.
+) else (
+    echo No virtual environment found (.venv). Nothing to remove.
+)
 
 echo.
 echo ========================================================
@@ -25,16 +22,17 @@ set /p remove_ffmpeg="Do you want to uninstall FFmpeg too? (Y/N): "
 
 if /i "%remove_ffmpeg%"=="Y" (
     echo.
-    echo [Step 4] Uninstalling FFmpeg...
+    echo Uninstalling FFmpeg...
     winget uninstall -e --id Gyan.FFmpeg
 ) else (
     echo.
-    echo [Step 4] Keeping FFmpeg on the system...
+    echo Keeping FFmpeg on the system...
 )
 
 echo.
 echo ========================================================
 echo Uninstallation completed successfully!
+echo (Your global Python installation was NOT modified)
 echo ========================================================
 echo.
 pause

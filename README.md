@@ -1,6 +1,6 @@
-# Automatic Video Fact-Checking System
+# Video Fact Checker
 
-This project is an AI tool designed to extract factual affirmations from a video (via speech recognition) and automatically verify them against a documented knowledge base (local text files).
+**video-fact-checker** is an AI tool designed to extract factual affirmations from a video (via speech recognition) and automatically verify them against a documented knowledge base (local text files).
 
 It uses **Whisper** (by OpenAI) for offline audio transcription and **Google Gemini (GenAI)** for data extraction and verification.
 
@@ -10,7 +10,7 @@ It uses **Whisper** (by OpenAI) for offline audio transcription and **Google Gem
 
 Before you begin, ensure you have the following installed on your operating system:
 
-1. **Python 3.9 or higher:** [Download Python](https://www.python.org/downloads/) (Make sure to check "Add Python to PATH" during installation).
+1. **uv** (Python package manager): Install it with `pip install uv` or via the [official installer](https://docs.astral.sh/uv/getting-started/installation/). This replaces pip and virtualenv.
 2. **Git:** [Download Git](https://git-scm.com/downloads) (To clone the repository).
 3. **A Google Gemini API KEY:** It's free and can be obtained from [Google AI Studio](https://aistudio.google.com/app/apikey).
 
@@ -24,7 +24,7 @@ Follow these steps to get the system running on **Windows**:
 Open your console or terminal and clone the project to your local machine:
 ```bash
 git clone <REPOSITORY_URL>
-cd <REPOSITORY_FOLDER>/src
+cd video-fact-checker/src
 ```
 
 ### 2. Configure the API Key
@@ -37,11 +37,16 @@ GEMINI_API_KEY=YOUR_KEY_HERE
 3. Save and close the file.
 
 ### 3. Install system and Python dependencies
-We have prepared an automatic installer for Windows that will configure everything for you (FFmpeg, Whisper, PyTorch, Streamlit, etc.):
+We have prepared automatic installers for both Windows and Linux:
 
-1. Double-click the file **`installer.bat`**.
-2. Follow the on-screen instructions. You will be asked if you have an NVIDIA graphics card to install the GPU-accelerated version (recommended if you have an RTX or GTX card, as it speeds up transcription significantly).
-3. Wait for it to finish. The entire process will take several minutes depending on your internet speed.
+| Platform | Command |
+| :--- | :--- |
+| **Windows** | Double-click **`installer.bat`** |
+| **Linux** | `chmod +x installer.sh && ./installer.sh` |
+
+Follow the on-screen instructions. You will be asked if you have an NVIDIA graphics card to install the GPU-accelerated version (recommended if you have an RTX or GTX card, as it greatly speeds up transcription).
+
+**`uv`** will automatically create an isolated virtual environment (`.venv`) and install all dependencies — your system Python is never modified.
 
 ---
 
@@ -50,10 +55,13 @@ We have prepared an automatic installer for Windows that will configure everythi
 Once the installation has successfully finished, starting the system is very simple:
 
 1. Open your terminal in the `src` folder.
-2. Run the following command to start the graphical interface:
-```bash
-run_webapp.bat
-```
+2. Run the appropriate command for your platform:
+
+| Platform | Command |
+| :--- | :--- |
+| **Windows** | Double-click **`run_webapp.bat`** or run it from the terminal |
+| **Linux** | `chmod +x run_webapp.sh && ./run_webapp.sh` |
+
 3. A tab will automatically open in your web browser.
 
 ### Application Workflow:
@@ -66,9 +74,14 @@ run_webapp.bat
 
 ## Uninstallation
 
-If you need to tear down the environment and dependencies:
-* Double-click **`uninstaller.bat`**.
-* The script will automatically remove AI libraries. It will also ask if you wish to uninstall the generic video tool `FFmpeg` from your machine.
+To tear down the environment and dependencies, run the uninstaller for your platform:
+
+| Platform | Command |
+| :--- | :--- |
+| **Windows** | Double-click **`uninstaller.bat`** |
+| **Linux** | `chmod +x uninstaller.sh && ./uninstaller.sh` |
+
+The script simply deletes the `.venv` folder that `uv` created. Your global Python installation is **never touched**. It will also ask if you wish to uninstall `FFmpeg`.
 
 ---
 
