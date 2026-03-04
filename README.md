@@ -29,12 +29,12 @@ cd video-fact-checker/src
 
 ### 2. Configure the API Key
 The system needs to connect to the Google Gemini API to function.
-1. In the `src` folder, create a new file named exactly `.env`.
-2. Open it with Notepad or any text editor and add the following line, replacing `YOUR_KEY_HERE` with the actual key you obtained from Google AI Studio:
+1. Copy the provided template: `cp .env.example .env` (Linux) or duplicate the file manually (Windows).
+2. Open `.env` with any text editor and replace `your_api_key_here` with your actual key from Google AI Studio:
 ```env
-GEMINI_API_KEY=YOUR_KEY_HERE
+GEMINI_API_KEY=your_actual_key_here
 ```
-3. Save and close the file.
+3. Save and close the file. The `.env` file is already listed in `.gitignore` and will **never** be committed to the repository.
 
 ### 3. Install system and Python dependencies
 We have prepared automatic installers for both Windows and Linux:
