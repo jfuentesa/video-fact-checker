@@ -5,6 +5,8 @@ import sys
 
 from dotenv import load_dotenv
 
+import torch
+
 # Load environment variables
 load_dotenv()
 
@@ -16,16 +18,23 @@ def transcribe_video(video_path, model_size=None, video_context="", language="en
         print(f"Error: File not found at '{video_path}'.")
         return None
 
+    # Detect hardware acceleration (GPU vs CPU)
+    device = "cuda" if torch.cuda.is_available() else "cpu"
+    use_fp16 = torch.cuda.is_available() # FP16 is only for GPU
+
     # Use parameter model_size if provided, otherwise fallback to env variable
     actual_model_size = model_size if model_size else WHISPER_MODEL_SIZE
 
-    print(f"\n[1/3] Loading Whisper AI model ('{actual_model_size}')...")
-    model = whisper.load_model(actual_model_size)
+    print(f"\n[1/3] Loading Whisper AI model ('{actual_model_size}') on {device.upper()}...")
+    model = whisper.load_model(actual_model_size, device=device)
 
     print(f"[2/3] Listening and transcribing '{video_path}'... Language: {language}")
     
     # Configure options
-    options = {"language": language}
+    options = {
+        "language": language,
+        "fp16": use_fp16
+    }
     if video_context:
         options["initial_prompt"] = video_context
         
